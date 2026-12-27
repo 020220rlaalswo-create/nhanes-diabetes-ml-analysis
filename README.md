@@ -24,7 +24,7 @@ The following metrics are taken from the original project report and have **not 
 
 ## Repository status
 
-This repository is being prepared for portfolio presentation. The analysis notebook, reproducible scripts, dependency list, and report will be added after checking their contents and data requirements.
+This repository is being prepared for portfolio presentation. A portable Python analysis script and dependency list have been added. The original notebook and report remain under review. **The script has not yet been run with the original input data**, so results may differ from the original report.
 
 ## Data and reproducibility
 
@@ -39,8 +39,21 @@ This was a **team course project**. The analyses presented here are the reposito
 
 ## Next steps
 
-- [ ] Review and clean the Python script and notebook
+- [x] Add a portable Python script based on the original analysis
+- [ ] Review and clean the original notebook
 - [ ] Document data preparation and input schema
-- [ ] Pin dependencies and test a fresh run
+- [x] Document initial dependency ranges (not lockfile)
+- [ ] Test a fresh run against the original merged dataset
 - [ ] Add figures and an approved report extract
 - [ ] Verify that published metrics match generated outputs
+
+## Running the script
+
+After preparing `nhanes_merged.csv` locally (not included in this repository):
+
+```bash
+python -m pip install -r requirements.txt
+python src/diabetes_analysis.py --input nhanes_merged.csv --output results/metrics.json
+```
+
+The script performs adult/examination-participant filtering, logistic regression model comparison, validation-based threshold selection, and gradient boosting tuning with 3-fold cross-validation. The original notebook contains additional plots and error-group analysis that have **not yet** been ported. Dependency versions and outputs are pending verification against the original dataset.
