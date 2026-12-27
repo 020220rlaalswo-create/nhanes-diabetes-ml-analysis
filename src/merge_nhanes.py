@@ -1,8 +1,8 @@
-"""Merge NHANES 2021–2023 XPT modules on SEQN.
+"""NHANES 2021–2023 원본 XPT 파일을 SEQN 기준으로 병합합니다.
 
-Place the 12 original XPT files in the project's raw/ directory.
-Outputs: nhanes_merged.csv and merge_summary.csv.
-Adapted from the author's original merge_nhanes.py.
+프로젝트의 raw/ 폴더에 원본 XPT 파일 12개를 배치합니다.
+결과 파일: nhanes_merged.csv, merge_summary.csv
+사용자가 작성한 원본 merge_nhanes.py를 실행 구조에 맞게 정리했습니다.
 """
 from pathlib import Path
 import pandas as pd
@@ -19,7 +19,7 @@ def read_xpt(name):
     df = pd.read_sas(RAW / f"{name}.xpt", format="xport", encoding="utf-8")
     df["SEQN"] = df["SEQN"].astype("int64")
     if df["SEQN"].duplicated().any():
-        raise ValueError(f"{name}: duplicate SEQN")
+        raise ValueError(f"{name}: 중복된 SEQN이 있습니다")
     return df
 
 
@@ -47,7 +47,7 @@ def main():
         BASE / "merge_summary.csv", index=False, encoding="utf-8-sig"
     )
     print(pd.DataFrame(summary).to_string(index=False))
-    print(f"\nMerged: {merged.shape[0]} rows x {merged.shape[1]} columns")
+    print(f"\n병합 결과: {merged.shape[0]} rows x {merged.shape[1]} columns")
 
 
 if __name__ == "__main__":
