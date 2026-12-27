@@ -55,10 +55,11 @@ nhanes-diabetes-ml-analysis/
 ├── .gitignore
 └── src/
     ├── merge_nhanes.py       # 원본 XPT 자료 병합
-    └── diabetes_analysis.py  # 분류·회귀 분석
+    ├── diabetes_analysis.py  # 분류·회귀 분석
+    └── model_diagnostics.py  # 혼동행렬·구간별 예측 오차 진단
 ```
 
-Notebook과 시각화 결과, 보고서 공개용 자료는 검토 후 추가할 예정입니다.
+기존 보고서에서 작성한 시각화 7개는 검토를 마쳤으며, 이미지 파일은 `figures/` 폴더로 별도 업로드할 예정입니다. 추가 진단 그래프는 `src/model_diagnostics.py`로 생성할 수 있습니다.
 
 ## 6. 실행 방법
 
@@ -88,22 +89,55 @@ python src/diabetes_analysis.py --input nhanes_merged.csv --output results/metri
 
 실행 결과는 `results/metrics.json`에 저장됩니다. **현재 원본 데이터 기반 재실행 검증은 완료되지 않았습니다.**
 
-## 7. 분석의 한계 및 개선 계획
+## 7. 시각화와 진단 해석
+
+기존 프로젝트에서 작성한 시각화 7종:
+
+| 그래프 | 확인할 내용 |
+| --- | --- |
+| Diabetes Diagnosis Distribution | 진단 경험 여부의 클래스 불균형 |
+| Distribution of HbA1c | 오른쪽으로 긴 꼬리와 고HbA1c 관측치 |
+| Precision, Recall and F1 by Threshold | 임계값에 따른 정밀도·재현율 상충 관계 |
+| Logistic Regression Odds Ratios | 전처리·척도에 의존하는 오즈비 (인과 효과 아님) |
+| Gradient Boosting Feature Importance | 모델 내 상대적 변수 중요도 (인과 효과 아님) |
+| Gradient Boosting: Actual vs Predicted | 높은 HbA1c에서 예측값이 낮은 구간에 집중 |
+| Gradient Boosting Residual Plot | 실제값 − 예측값이 큰 양수가 되는 고HbA1c 사례 |
+
+**주요 관찰:** 실제 HbA1c가 높은 관측치에서 Gradient Boosting의 예측값이 상대적으로 낮게 나타납니다. 이 패턴을 정량화하기 위해 실제 HbA1c 구간별 테스트 MAE·RMSE 및 평균 잔차를 계산하는 추가 스크립트를 제공합니다. 단, 구간별 수치는 실행 결과 확인 전에는 기재하지 않습니다.
+
+**추가 진단 실행:**
+
+```bash
+python src/model_diagnostics.py --input nhanes_merged.csv --output-dir results
+```
+
+실행 시 `results/diagnostics.json`, `results/classification_validation_thresholds.csv`, `results/hba1c_test_error_by_actual_range.csv`, `results/fig8_confusion_matrix.png`, `results/fig9_hba1c_error_by_range.png`가 생성됩니다.
+
+- 분류 임계값은 **검증 데이터의 F1-score**를 기준으로 선택하고, 테스트 데이터에는 최종 선택값만 적용합니다.
+- 혼동행렬은 테스트 데이터에서 계산합니다.
+- 회귀 모델의 구간별 오차는 **실제 HbA1c 값**을 기준으로 나눈 테스트 집합의 기술적 진단이며, 별도의 임상적 유효성 검증은 아닙니다.
+- 로지스틱 회귀의 오즈비는 표준화 여부·변수 인코딩에 따라 해석해야 합니다.
+
+## 8. 분석의 한계 및 개선 계획
 
 - 당뇨병 진단 경험은 설문 응답을 이용하므로 실제 임상 진단과 차이가 있을 수 있습니다.
 - HbA1c 회귀 모델의 설명력이 제한적입니다.
 - 표본 설계 및 조사 가중치 반영 여부를 추가 검토할 필요가 있습니다.
-- 현재 GitHub 스크립트에는 원본 Notebook의 모든 그래프와 잔차·구간별 오차 분석이 포함되지는 않았습니다.
+- 원본 Notebook의 7개 그래프는 아직 GitHub에 이미지 파일로 게시되지 않았습니다. 추가 구간별 오차·혼동행렬 분석 코드는 작성했으나 원본 데이터 기반 실행 결과 검증은 남아 있습니다.
 - 실행 환경과 결과의 재현성을 확인한 뒤 결과표 및 시각화를 보강할 계획입니다.
 
-## 8. 진행 현황
+## 9. 진행 현황
 
 - [x] 저장소 생성 및 프로젝트 개요 정리
 - [x] 데이터 병합 코드 정리
 - [x] 분류·회귀 분석 코드 정리
 - [x] 라이브러리 목록 작성
 - [ ] 원본 데이터 기반 실행 검증 및 결과 비교
-- [ ] Notebook·시각화 자료 정리
+- [x] 기존 시각화 7종 검토 및 해석 정리
+- [x] 혼동행렬·구간별 오차 진단 코드 추가
+- [ ] 진단 코드 실행 및 결과 확인
+- [ ] 기존 시각화 이미지 7종 업로드 및 README 삽입
+- [ ] Notebook 정리
 - [ ] 팀 보고서 공개 가능 범위 확인
 
 ---
