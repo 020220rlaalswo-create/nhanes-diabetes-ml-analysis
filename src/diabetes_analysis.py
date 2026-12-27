@@ -1,8 +1,8 @@
-"""NHANES diabetes classification and HbA1c regression.
+"""NHANES 데이터 기반 당뇨병 진단 경험 분류 및 HbA1c 회귀 분석.
 
-Portfolio adaptation of the author's own analysis from a team course project.
-Input: locally prepared nhanes_merged.csv (not distributed in this repository).
-This script has not yet been executed against the original dataset.
+팀 프로젝트에서 작성한 본인 담당 분석을 포트폴리오용으로 정리한 코드입니다.
+입력 파일: nhanes_merged.csv (저장소에 포함되지 않음)
+원본 데이터로 재실행한 결과 검증은 아직 완료되지 않았습니다.
 """
 from __future__ import annotations
 
@@ -39,9 +39,9 @@ def load_data(path: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
     df = pd.read_csv(path)
     missing = sorted(set(REQUIRED) - set(df.columns))
     if missing:
-        raise ValueError(f"Missing required NHANES columns: {missing}")
+        raise ValueError(f"필수 NHANES 변수가 누락되었습니다: {missing}")
     if df["SEQN"].duplicated().any():
-        raise ValueError("Duplicate SEQN participant identifiers found.")
+        raise ValueError("SEQN 참여자 식별번호가 중복되었습니다.")
 
     selected = df.loc[
         (df["RIDAGEYR"] >= 20) & (df["RIDSTATR"] == 2),
@@ -192,7 +192,7 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=Path("results/metrics.json"))
     args = parser.parse_args()
     if not args.input.is_file():
-        parser.error(f"Input CSV not found: {args.input}")
+        parser.error(f"입력 CSV 파일을 찾을 수 없습니다: {args.input}")
     class_df, reg_df = load_data(args.input)
     results = {
         "classification": classification_analysis(class_df),
