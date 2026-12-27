@@ -14,3 +14,7 @@ data/
 .env
 .env.*
 !.env.example
+
+# Original NHANES XPT modules
+raw/
+*.xpt
