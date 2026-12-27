@@ -1,59 +1,111 @@
-# NHANES Diabetes Analysis: Logistic Regression & Gradient Boosting
+# NHANES 데이터 기반 당뇨병 관련 예측 분석
 
-A data mining course project using NHANES 2021–2023 data to explore diabetes-related outcomes.
+> **데이터마이닝 팀 프로젝트 | 개인 기여 부분 정리**
 
-> **Project context:** This work originated from a team course project. This repository focuses on my own contributions: logistic regression analysis for self-reported diabetes diagnosis history and gradient boosting regression for HbA1c.
+미국 국민건강영양조사(NHANES) 2021–2023 데이터를 활용하여 **당뇨병 진단 경험 분류**와 **당화혈색소(HbA1c) 수치 예측**을 수행한 프로젝트입니다. 본 저장소는 팀 프로젝트의 전체 연구 배경을 간략히 소개하되, **제가 담당한 로지스틱 회귀와 Gradient Boosting 분석**을 중심으로 정리했습니다.
 
-## Objectives
+## 1. 프로젝트 개요
 
-1. Explore and preprocess NHANES survey and examination data.
-2. Build a logistic regression classifier for diabetes diagnosis history.
-3. Build a gradient boosting regressor for HbA1c.
-4. Evaluate model performance, interpret results, and discuss limitations.
+- **데이터:** NHANES 2021–2023 공개 조사 데이터
+- **분석 목적:** 건강검진·설문 변수로 당뇨병 진단 경험을 분류하고 HbA1c를 예측
+- **분석 도구:** Python, pandas, NumPy, scikit-learn, Matplotlib, seaborn
+- **프로젝트 형태:** 대학 데이터마이닝 수업 팀 프로젝트
 
-## Reported results
+이 프로젝트의 예측 결과는 의학적 진단이나 인과관계 입증을 의미하지 않습니다.
 
-The following metrics are taken from the original project report and have **not yet been independently reproduced** in this repository.
+## 2. 본인 담당 분석
 
-| Task | Model | Reported metric |
+| 분석 과제 | 사용 모델 | 주요 작업 |
 | --- | --- | --- |
-| Classification | Logistic Regression | Test ROC-AUC: 0.8034 |
-| Classification | Logistic Regression | Test F1-score: 0.4178 |
-| Regression | Gradient Boosting Regressor | Validation RMSE: 1.0559 |
-| Regression | Gradient Boosting Regressor | Validation R²: 0.0834 |
+| 당뇨병 진단 경험 분류 | 로지스틱 회귀 | 결측치 처리, 클래스 가중치 비교, 분류 임계값 조정, 성능 평가 |
+| HbA1c 수치 예측 | Gradient Boosting 회귀 | 기초 모델 비교, 하이퍼파라미터 탐색, 성능 평가 및 변수 중요도 분석 |
 
-## Repository status
+팀의 다른 분석 결과를 본인의 단독 작업으로 표시하지 않습니다. 전체 팀 보고서는 공동 작성물로서 공개 동의 확인 후 별도로 판단할 예정입니다.
 
-This repository is being prepared for portfolio presentation. A portable Python analysis script and dependency list have been added. The original notebook and report remain under review. **The script has not yet been run with the original input data**, so results may differ from the original report.
+## 3. 데이터 준비 및 전처리
 
-## Data and reproducibility
+원본 XPT 파일 12개를 참여자 식별 변수 `SEQN`을 기준으로 병합했습니다. `DEMO_L`을 기준으로 나머지 자료를 왼쪽 결합하며, 중복 식별자와 변수명 충돌을 점검합니다.
 
-- **Source:** National Health and Nutrition Examination Survey (NHANES), 2021–2023.
-- The original Colab-based code expects a local file named `nhanes_merged.csv`.
-- Raw or merged data are **not** included here until their provenance, redistribution terms, and any sensitive fields are reviewed.
-- The project reports observational/predictive analyses, not causal or clinical conclusions.
+- **병합 데이터:** 11,933행, 109개 변수(제공된 병합 파일 기준)
+- **분류 분석 대상:** 5,843명
+- **회귀 분석 대상:** 5,767명
+- **대상 선정:** 만 20세 이상, 건강검진 참여 여부 등 분석 조건 적용
+- **결측치 처리:** 수치형 변수 중앙값, 범주형 변수 최빈값 대체
+- **평가 방식:** 학습·검증·테스트 데이터를 구분하여 모델 비교 및 평가
 
-## Scope and attribution
+원본 XPT와 병합 CSV는 저장소에 포함하지 않습니다. 데이터 출처와 공개 범위를 점검하고, 재현에 필요한 코드를 우선 제공합니다.
 
-This was a **team course project**. The analyses presented here are the repository owner's own work; other team members' contributions are not represented as the owner's work.
+## 4. 기존 보고서의 주요 결과
 
-## Next steps
+| 분석 | 지표 | 기존 보고서 수치 |
+| --- | --- | ---: |
+| 로지스틱 회귀 분류 | 테스트 ROC-AUC | 0.8034 |
+| 로지스틱 회귀 분류 | 테스트 F1-score | 0.4178 |
+| Gradient Boosting 회귀 | 검증 RMSE | 1.0559 |
+| Gradient Boosting 회귀 | 검증 R² | 0.0834 |
 
-- [x] Add a portable Python script based on the original analysis
-- [ ] Review and clean the original notebook
-- [ ] Document data preparation and input schema
-- [x] Document initial dependency ranges (not lockfile)
-- [ ] Test a fresh run against the original merged dataset
-- [ ] Add figures and an approved report extract
-- [ ] Verify that published metrics match generated outputs
+**주의:** 위 값은 기존 프로젝트에서 기록한 수치이며, GitHub에 정리한 코드로 동일 결과가 재현되는지는 아직 검증 중입니다. 특히 회귀 모델의 설명력(R²)이 낮아 예측 성능에 한계가 있습니다.
 
-## Running the script
+## 5. 저장소 구성
 
-After preparing `nhanes_merged.csv` locally (not included in this repository):
+```text
+nhanes-diabetes-ml-analysis/
+├── README.md
+├── requirements.txt
+├── .gitignore
+└── src/
+    ├── merge_nhanes.py       # 원본 XPT 자료 병합
+    └── diabetes_analysis.py  # 분류·회귀 분석
+```
+
+Notebook과 시각화 결과, 보고서 공개용 자료는 검토 후 추가할 예정입니다.
+
+## 6. 실행 방법
+
+Python 환경에서 아래 명령어를 실행합니다.
+
+**① 라이브러리 설치**
 
 ```bash
 python -m pip install -r requirements.txt
+```
+
+**② 원본 데이터 병합**
+
+12개 XPT 파일을 저장소의 `raw/` 폴더에 넣은 후 실행합니다.
+
+```bash
+python src/merge_nhanes.py
+```
+
+`nhanes_merged.csv`와 `merge_summary.csv`가 생성됩니다.
+
+**③ 모델 분석**
+
+```bash
 python src/diabetes_analysis.py --input nhanes_merged.csv --output results/metrics.json
 ```
 
-The script performs adult/examination-participant filtering, logistic regression model comparison, validation-based threshold selection, and gradient boosting tuning with 3-fold cross-validation. The original notebook contains additional plots and error-group analysis that have **not yet** been ported. Dependency versions and outputs are pending verification against the original dataset.
+실행 결과는 `results/metrics.json`에 저장됩니다. **현재 원본 데이터 기반 재실행 검증은 완료되지 않았습니다.**
+
+## 7. 분석의 한계 및 개선 계획
+
+- 당뇨병 진단 경험은 설문 응답을 이용하므로 실제 임상 진단과 차이가 있을 수 있습니다.
+- HbA1c 회귀 모델의 설명력이 제한적입니다.
+- 표본 설계 및 조사 가중치 반영 여부를 추가 검토할 필요가 있습니다.
+- 현재 GitHub 스크립트에는 원본 Notebook의 모든 그래프와 잔차·구간별 오차 분석이 포함되지는 않았습니다.
+- 실행 환경과 결과의 재현성을 확인한 뒤 결과표 및 시각화를 보강할 계획입니다.
+
+## 8. 진행 현황
+
+- [x] 저장소 생성 및 프로젝트 개요 정리
+- [x] 데이터 병합 코드 정리
+- [x] 분류·회귀 분석 코드 정리
+- [x] 라이브러리 목록 작성
+- [ ] 원본 데이터 기반 실행 검증 및 결과 비교
+- [ ] Notebook·시각화 자료 정리
+- [ ] 팀 보고서 공개 가능 범위 확인
+
+---
+
+**데이터 출처:** 미국 질병통제예방센터(CDC), National Health and Nutrition Examination Survey (NHANES), 2021–2023.
