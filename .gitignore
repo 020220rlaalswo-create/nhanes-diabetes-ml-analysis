@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Local data and generated outputs
+data/
+*.csv
+*.xlsx
+*.parquet
+.env
+.env.*
+!.env.example
