@@ -1,0 +1,62 @@
+{
+  "classification": {
+    "validation_selected_threshold": 0.65,
+    "test_confusion_matrix_labels": [
+      0,
+      1
+    ],
+    "test_confusion_matrix": [
+      [
+        832,
+        163
+      ],
+      [
+        85,
+        89
+      ]
+    ],
+    "test_sample_size": 1169
+  },
+  "regression": {
+    "test_sample_size": 1154,
+    "test_overall_mae": 0.5439683488560155,
+    "test_overall_rmse": 0.9922536517150423,
+    "best_params_selected_on_training_subset": {
+      "model__learning_rate": 0.03,
+      "model__max_depth": 3,
+      "model__min_samples_leaf": 10,
+      "model__n_estimators": 100
+    },
+    "test_error_by_actual_hba1c_range": [
+      {
+        "actual_hba1c_group": "<5.7",
+        "n": 691,
+        "mae": 0.42468295590489363,
+        "rmse": 0.544279981907656,
+        "mean_residual_actual_minus_predicted": -0.3965468243467626
+      },
+      {
+        "actual_hba1c_group": "5.7–<6.5",
+        "n": 328,
+        "mae": 0.23713545019507368,
+        "rmse": 0.3079064992493492,
+        "mean_residual_actual_minus_predicted": -0.025976406472088275
+      },
+      {
+        "actual_hba1c_group": "6.5–<8.0",
+        "n": 85,
+        "mae": 0.8743298438783624,
+        "rmse": 1.0039759225749185,
+        "mean_residual_actual_minus_predicted": 0.846303495947388
+      },
+      {
+        "actual_hba1c_group": ">=8.0",
+        "n": 50,
+        "mae": 3.6437017531183087,
+        "rmse": 4.036618878301119,
+        "mean_residual_actual_minus_predicted": 3.6437017531183087
+      }
+    ],
+    "note": "These are descriptive test-set subgroup errors; bins use actual outcomes."
+  }
+}
