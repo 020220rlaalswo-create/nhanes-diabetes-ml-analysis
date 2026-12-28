@@ -64,13 +64,14 @@ nhanes-diabetes-ml-analysis/
 ├── README.md
 ├── requirements.txt
 ├── .gitignore
+├── figures/               # 기존 프로젝트 시각화 PNG 7개
 └── src/
     ├── merge_nhanes.py       # 원본 XPT 자료 병합
     ├── diabetes_analysis.py  # 분류·회귀 분석
     └── model_diagnostics.py  # 혼동행렬·구간별 예측 오차 진단
 ```
 
-기존 보고서에서 작성한 시각화 7개는 검토를 마쳤으며, 이미지 파일은 `figures/` 폴더로 별도 업로드할 예정입니다. 추가 진단 그래프는 `src/model_diagnostics.py`로 생성할 수 있습니다.
+기존 보고서에서 작성한 시각화 7개는 `figures/` 폴더에 업로드했습니다. 이 이미지는 **기존 프로젝트의 시각화**이며, 아래 로컬 재실행 지표와 동일한 실행에서 생성된 그래프라고 단정하지 않습니다. 추가 진단 그래프는 `src/model_diagnostics.py`로 생성할 수 있습니다.
 
 ## 6. 실행 방법
 
@@ -114,6 +115,37 @@ python src/diabetes_analysis.py --input nhanes_merged.csv --output results/metri
 | Gradient Boosting: Actual vs Predicted | 높은 HbA1c에서 예측값이 낮은 구간에 집중 |
 | Gradient Boosting Residual Plot | 실제값 − 예측값이 큰 양수가 되는 고HbA1c 사례 |
 
+
+### 기존 프로젝트 시각화 (7종)
+
+**Figure 1. Diabetes Diagnosis Distribution**
+
+![Diabetes Diagnosis Distribution](figures/Figure_1_diabetes_class_distribution.png)
+
+**Figure 2. Distribution of HbA1c**
+
+![Distribution of HbA1c](figures/Figure_2_hba1c_distribution.png)
+
+**Figure 3. Precision, Recall and F1 by Threshold**
+
+![Precision, Recall and F1 by Threshold](figures/Figure_3_threshold_precision_recall_f1.png)
+
+**Figure 4. Logistic Regression Odds Ratios**
+
+![Logistic Regression Odds Ratios](figures/Figure_4_logistic_odds_ratio.png)
+
+**Figure 5. Gradient Boosting Feature Importance**
+
+![Gradient Boosting Feature Importance](figures/Figure_5_gradient_boosting_feature_importance.png)
+
+**Figure 6. Gradient Boosting: Actual vs Predicted**
+
+![Gradient Boosting: Actual vs Predicted](figures/Figure_6_gradient_boosting_actual_vs_predicted.png)
+
+**Figure 7. Gradient Boosting Residual Plot**
+
+![Gradient Boosting Residual Plot](figures/Figure_7_gradient_boosting_residuals.png)
+
 **주요 관찰:** 실제 HbA1c가 높은 관측치에서 Gradient Boosting의 예측값이 상대적으로 낮게 나타납니다. 별도 로컬 추가 진단에서 **실제 HbA1c ≥ 8.0%인 테스트 표본 50명 모두 과소예측**되었습니다.
 
 | 고HbA1c 테스트 표본 진단 | 결과 |
@@ -148,7 +180,7 @@ python src/model_diagnostics.py --input nhanes_merged.csv --output-dir results
 - 당뇨병 진단 경험은 설문 응답을 이용하므로 실제 임상 진단과 차이가 있을 수 있습니다.
 - HbA1c 회귀 모델의 설명력이 제한적입니다.
 - 표본 설계 및 조사 가중치 반영 여부를 추가 검토할 필요가 있습니다.
-- 원본 Notebook의 7개 그래프는 아직 GitHub에 이미지 파일로 게시되지 않았습니다.
+- 기존 Notebook의 7개 그래프는 업로드했으나, 로컬 재실행 결과와 이미지 생성 환경·데이터 분할의 일치 여부는 별도 검증이 필요합니다.
 - 분류·회귀 모델의 로컬 재실행 결과는 확인했지만, 산출물 JSON/CSV 및 추가 진단 이미지의 저장소 게시 여부는 별도 점검이 필요합니다.
 - HbA1c ≥ 8.0% 표본은 학습 데이터에서 드물며, 고혈당 구간의 심한 과소예측이 확인되었습니다. 표본 희소성 외에 입력 변수의 예측력 및 모델 구조의 영향도 검토할 필요가 있습니다.
 - 조사 설계, 외부 데이터 검증, 시기별 일반화 성능, 전 과정 실행 환경 고정은 추가 과제입니다.
@@ -164,7 +196,7 @@ python src/model_diagnostics.py --input nhanes_merged.csv --output-dir results
 - [x] 혼동행렬·구간별 오차 진단 코드 추가
 - [x] 고HbA1c 과소예측 추가 로컬 진단 및 결과 확인
 - [ ] 로컬 산출물·추가 진단 코드의 저장소 반영 및 재현성 확인
-- [ ] 기존 시각화 이미지 7종 업로드 및 README 삽입
+- [x] 기존 시각화 이미지 7종 업로드 및 README 삽입
 - [ ] Notebook 정리
 - [ ] 팀 보고서 공개 가능 범위 확인
 
