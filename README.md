@@ -64,6 +64,7 @@ nhanes-diabetes-ml-analysis/
 ├── README.md
 ├── requirements.txt
 ├── .gitignore
+├── NHANES_Diabetes_Portfolio.ipynb  # 분석 흐름 설명 Notebook (재실행 미검증)
 ├── figures/               # 기존 프로젝트 시각화 PNG 7개
 ├── results/               # 재실행 지표·진단 CSV/JSON 및 추가 그래프 2개
 └── src/
@@ -73,6 +74,8 @@ nhanes-diabetes-ml-analysis/
 ```
 
 기존 보고서에서 작성한 시각화 7개는 `figures/` 폴더에 업로드했습니다. 이 이미지는 **기존 프로젝트의 시각화**이며, 아래 로컬 재실행 지표와 동일한 실행에서 생성된 그래프라고 단정하지 않습니다. 추가 진단 그래프는 `src/model_diagnostics.py`로 생성할 수 있습니다.
+
+Notebook: [`NHANES_Diabetes_Portfolio.ipynb`](NHANES_Diabetes_Portfolio.ipynb)는 기존 조별과제 코드를 바탕으로 분석 목적·단계별 설명·결과 요약을 보강한 포트폴리오용 문서입니다. **Notebook 전체를 새 환경에서 순차 실행하여 검증한 상태는 아닙니다.** 검증된 최신 지표는 `src/diabetes_analysis.py` 및 `results/metrics.json`을 기준으로 확인하세요.
 
 ## 6. 실행 방법
 
@@ -207,7 +210,7 @@ python src/model_diagnostics.py --input nhanes_merged.csv --output-dir results
 - [x] 로컬 분석 산출물 및 추가 진단 이미지 업로드
 - [ ] 원본 XPT부터의 전체 재현성 확인
 - [x] 기존 시각화 이미지 7종 업로드 및 README 삽입
-- [ ] Notebook 정리
+- [x] 포트폴리오용 Notebook 정리 및 업로드 (전체 재실행 검증은 별도 과제)
 - [ ] 팀 보고서 공개 가능 범위 확인
 
 ---
