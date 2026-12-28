@@ -55,7 +55,7 @@
 - **회귀:** 하이퍼파라미터 탐색 후 검증 RMSE는 **1.0396**이었으며, 최종 모델의 테스트 RMSE는 **0.9923**입니다.
 - **해석:** 회귀 모델은 평균 예측 기준선보다 RMSE가 낮지만, 테스트 R²가 **0.1501**로 설명력에 한계가 있습니다.
 
-위 수치는 로컬 실행 출력에 근거합니다. 실행 산출물 JSON/CSV와 이미지의 GitHub 업로드 여부는 별도로 구분합니다.
+위 수치는 로컬 실행 결과이며, 저장소의 [`results/metrics.json`](results/metrics.json)에서도 확인할 수 있습니다.
 
 ## 5. 저장소 구성
 
@@ -65,6 +65,7 @@ nhanes-diabetes-ml-analysis/
 ├── requirements.txt
 ├── .gitignore
 ├── figures/               # 기존 프로젝트 시각화 PNG 7개
+├── results/               # 재실행 지표·진단 CSV/JSON 및 추가 그래프 2개
 └── src/
     ├── merge_nhanes.py       # 원본 XPT 자료 병합
     ├── diabetes_analysis.py  # 분류·회귀 분석
@@ -160,7 +161,7 @@ python src/diabetes_analysis.py --input nhanes_merged.csv --output results/metri
 
 학습 데이터에서 HbA1c ≥ 8.0%인 관측치는 **209 / 4,613명(4.53%)**이었습니다. 이러한 희소성이 과소예측에 기여했을 가능성이 있으나, 단일 원인으로 확정할 수는 없습니다. 높은 HbA1c 구간의 성능은 전체 평균 오차보다 현저히 나쁘므로, 이 모델을 임상적 판단에 활용해서는 안 됩니다.
 
-이 수치는 사용자 로컬 환경의 추가 진단 출력에 근거합니다. 추가 진단 스크립트 `src/model_diagnostics.py`는 저장소에 반영되어 있으나, 생성된 JSON/CSV 및 추가 진단 이미지의 업로드는 아직 확인되지 않았습니다.
+이 수치는 추가 진단 실행 결과이며, [`results/diagnostics.json`](results/diagnostics.json)과 [`results/hba1c_test_error_by_actual_range.csv`](results/hba1c_test_error_by_actual_range.csv)에서 확인할 수 있습니다. 추가 진단 스크립트 `src/model_diagnostics.py`와 산출물도 저장소에 업로드했습니다.
 
 **추가 진단 실행:**
 
@@ -168,7 +169,15 @@ python src/diabetes_analysis.py --input nhanes_merged.csv --output results/metri
 python src/model_diagnostics.py --input nhanes_merged.csv --output-dir results
 ```
 
-실행 시 `results/diagnostics.json`, `results/classification_validation_thresholds.csv`, `results/hba1c_test_error_by_actual_range.csv`, `results/fig8_confusion_matrix.png`, `results/fig9_hba1c_error_by_range.png`가 생성됩니다.
+실행 시 `results/diagnostics.json`, `results/classification_validation_thresholds.csv`, `results/hba1c_test_error_by_actual_range.csv`, `results/fig8_confusion_matrix.png`, `results/fig9_hba1c_error_by_range.png`가 생성됩니다. 이 파일들은 저장소에도 등록되어 있습니다.
+
+**Figure 8. Logistic Regression Test Confusion Matrix**
+
+![Logistic Regression Test Confusion Matrix](results/fig8_confusion_matrix.png)
+
+**Figure 9. Gradient Boosting Test MAE by Actual HbA1c Range**
+
+![Gradient Boosting Test MAE by Actual HbA1c Range](results/fig9_hba1c_error_by_range.png)
 
 - 분류 임계값은 **검증 데이터의 F1-score**를 기준으로 선택하고, 테스트 데이터에는 최종 선택값만 적용합니다.
 - 혼동행렬은 테스트 데이터에서 계산합니다.
@@ -181,7 +190,7 @@ python src/model_diagnostics.py --input nhanes_merged.csv --output-dir results
 - HbA1c 회귀 모델의 설명력이 제한적입니다.
 - 표본 설계 및 조사 가중치 반영 여부를 추가 검토할 필요가 있습니다.
 - 기존 Notebook의 7개 그래프는 업로드했으나, 로컬 재실행 결과와 이미지 생성 환경·데이터 분할의 일치 여부는 별도 검증이 필요합니다.
-- 분류·회귀 모델의 로컬 재실행 결과는 확인했지만, 산출물 JSON/CSV 및 추가 진단 이미지의 저장소 게시 여부는 별도 점검이 필요합니다.
+- 분류·회귀 모델의 로컬 재실행 결과와 산출물 JSON/CSV 및 추가 진단 이미지는 저장소에 게시했습니다. 다만 원본 XPT부터의 전 과정 재현성은 별도 확인이 필요합니다.
 - HbA1c ≥ 8.0% 표본은 학습 데이터에서 드물며, 고혈당 구간의 심한 과소예측이 확인되었습니다. 표본 희소성 외에 입력 변수의 예측력 및 모델 구조의 영향도 검토할 필요가 있습니다.
 - 조사 설계, 외부 데이터 검증, 시기별 일반화 성능, 전 과정 실행 환경 고정은 추가 과제입니다.
 
@@ -195,7 +204,8 @@ python src/model_diagnostics.py --input nhanes_merged.csv --output-dir results
 - [x] 기존 시각화 7종 검토 및 해석 정리
 - [x] 혼동행렬·구간별 오차 진단 코드 추가
 - [x] 고HbA1c 과소예측 추가 로컬 진단 및 결과 확인
-- [ ] 로컬 산출물 업로드 및 원본 XPT부터의 전체 재현성 확인
+- [x] 로컬 분석 산출물 및 추가 진단 이미지 업로드
+- [ ] 원본 XPT부터의 전체 재현성 확인
 - [x] 기존 시각화 이미지 7종 업로드 및 README 삽입
 - [ ] Notebook 정리
 - [ ] 팀 보고서 공개 가능 범위 확인
