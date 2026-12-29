@@ -75,7 +75,7 @@ nhanes-diabetes-ml-analysis/
 
 기존 보고서에서 작성한 시각화 7개는 `figures/` 폴더에 업로드했습니다. 이 이미지는 **기존 프로젝트의 시각화**이며, 아래 로컬 재실행 지표와 동일한 실행에서 생성된 그래프라고 단정하지 않습니다. 추가 진단 그래프는 `src/model_diagnostics.py`로 생성할 수 있습니다.
 
-Notebook: [`NHANES_Diabetes_Portfolio.ipynb`](NHANES_Diabetes_Portfolio.ipynb)는 기존 조별과제 코드를 바탕으로 분석 목적·단계별 설명·결과 요약을 보강한 포트폴리오용 문서입니다. **사용자 로컬 환경에서 Notebook 전체 실행과 기존 지표 일치를 확인했습니다. 다만 **GitHub에 업로드된 Notebook에는 실행 출력이 저장되지 않았으며**, 원본 XPT부터의 독립적인 재현성 검증도 아직 수행하지 않았습니다.** 검증된 최신 지표는 `src/diabetes_analysis.py` 및 `results/metrics.json`을 기준으로 확인하세요.
+Notebook: [`NHANES_Diabetes_Portfolio.ipynb`](NHANES_Diabetes_Portfolio.ipynb)는 기존 조별과제 코드를 바탕으로 분석 목적·단계별 설명·결과 요약을 보강한 포트폴리오용 문서입니다. **사용자 로컬 환경에서 Notebook 전체 실행과 기존 지표 일치를 확인했고, **실제 실행 출력도 GitHub Notebook에 저장했습니다**. 다만 원본 XPT부터의 독립적인 재현성 검증은 아직 수행하지 않았습니다.** 검증된 최신 지표는 `src/diabetes_analysis.py` 및 `results/metrics.json`을 기준으로 확인하세요.
 
 ## 6. 실행 방법
 
@@ -247,7 +247,7 @@ Gradient Boosting 회귀 모델은 테스트 데이터에서 **MAE 0.5440%p, RMS
 - [ ] 원본 XPT부터의 전체 재현성 확인
 - [x] 기존 시각화 이미지 7종 업로드 및 README 삽입
 - [x] 포트폴리오용 Notebook 정리 및 업로드 (로컬 전체 실행 확인)
-- [ ] 로컬 Notebook의 실제 실행 출력 저장 후 GitHub 업로드
+- [x] 로컬 Notebook의 실제 실행 출력 저장 후 GitHub 업로드
 - [ ] 팀 보고서 공개 가능 범위 확인
 
 ---
