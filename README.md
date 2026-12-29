@@ -75,7 +75,7 @@ nhanes-diabetes-ml-analysis/
 
 기존 보고서에서 작성한 시각화 7개는 `figures/` 폴더에 업로드했습니다. 이 이미지는 **기존 프로젝트의 시각화**이며, 아래 로컬 재실행 지표와 동일한 실행에서 생성된 그래프라고 단정하지 않습니다. 추가 진단 그래프는 `src/model_diagnostics.py`로 생성할 수 있습니다.
 
-Notebook: [`NHANES_Diabetes_Portfolio.ipynb`](NHANES_Diabetes_Portfolio.ipynb)는 기존 조별과제 코드를 바탕으로 분석 목적·단계별 설명·결과 요약을 보강한 포트폴리오용 문서입니다. **Notebook의 전체 셀 실행과 기존 지표 일치는 로컬에서 확인했지만, 새 환경에서의 독립적인 재현성 검증은 아직 수행하지 않았습니다.** 검증된 최신 지표는 `src/diabetes_analysis.py` 및 `results/metrics.json`을 기준으로 확인하세요.
+Notebook: [`NHANES_Diabetes_Portfolio.ipynb`](NHANES_Diabetes_Portfolio.ipynb)는 기존 조별과제 코드를 바탕으로 분석 목적·단계별 설명·결과 요약을 보강한 포트폴리오용 문서입니다. **사용자 로컬 환경에서 Notebook 전체 실행과 기존 지표 일치를 확인했습니다. 다만 **GitHub에 업로드된 Notebook에는 실행 출력이 저장되지 않았으며**, 원본 XPT부터의 독립적인 재현성 검증도 아직 수행하지 않았습니다.** 검증된 최신 지표는 `src/diabetes_analysis.py` 및 `results/metrics.json`을 기준으로 확인하세요.
 
 ## 6. 실행 방법
 
@@ -142,13 +142,15 @@ python src/diabetes_analysis.py --input nhanes_merged.csv --output results/metri
 
 ![Gradient Boosting Feature Importance](figures/Figure_5_gradient_boosting_feature_importance.png)
 
-**Figure 6. Gradient Boosting: Actual vs Predicted**
+**Figure 6. Gradient Boosting: Actual vs Predicted (검증셋)**
 
 ![Gradient Boosting: Actual vs Predicted](figures/Figure_6_gradient_boosting_actual_vs_predicted.png)
 
-**Figure 7. Gradient Boosting Residual Plot**
+**Figure 7. Gradient Boosting Residual Plot (검증셋)**
 
 ![Gradient Boosting Residual Plot](figures/Figure_7_gradient_boosting_residuals.png)
+
+**그림 해석 시 주의:** Figure 6·7은 기존 Notebook에서 `y_reg_val`을 사용해 작성한 **검증셋 그래프**입니다. 따라서 그림에 표시된 HbA1c 실제값 범위와 아래의 **테스트셋** 최댓값 14.100%는 직접 비교할 수 없습니다. 두 자료는 서로 다른 데이터 분할과 실행 산출물입니다.
 
 **주요 관찰:** 실제 HbA1c가 높은 관측치에서 Gradient Boosting의 예측값이 상대적으로 낮게 나타납니다. 별도 로컬 추가 진단에서 **실제 HbA1c ≥ 8.0%인 테스트 표본 50명 모두 과소예측**되었습니다.
 
@@ -195,9 +197,19 @@ python src/model_diagnostics.py --input nhanes_merged.csv --output-dir results
 
 로지스틱 회귀 모델은 테스트 데이터에서 **ROC-AUC 0.8034**를 기록해 진단 경험이 있는 집단과 없는 집단을 구분하는 능력을 보여주었습니다. 다만 검증 데이터에서 F1-score를 기준으로 선택한 임계값 **0.65**를 적용했을 때 테스트 **정밀도는 0.3532, 재현율은 0.5115, F1-score는 0.4178**이었습니다.
 
+테스트 데이터에서 모두 '진단 경험 없음'으로 예측하면 정확도는 **995/1,169 = 0.8512**로, 본 모델의 **0.7879보다 높습니다**. 즉, **정확도 기준으로는 다수 클래스 기준선을 넘지 못했습니다**. 그러나 이 기준선은 진단 경험이 있는 사람을 단 한 명도 찾아내지 못해 양성 클래스 재현율과 F1-score가 0입니다. 반면 본 모델은 양성 174명 중 89명을 찾아냈고(재현율 0.5115), ROC-AUC 0.8034로 확률 점수의 구분 능력도 보였습니다. 이는 정확도가 낮아진 대가로 일부 양성 사례를 탐지한 결과로 해석할 수 있으나, **오탐과 미탐이 모두 적지 않아 실무 적용 가능성을 입증한 것은 아닙니다**.
+
 테스트 혼동행렬을 보면 실제 진단 경험이 있는 174명 중 **89명을 올바르게 분류**했고, **85명은 놓쳤습니다**. 반면 진단 경험이 없는 995명 중 **163명을 진단 경험이 있는 것으로 잘못 분류**했습니다. 즉, ROC-AUC가 비교적 높더라도 특정 임계값에서의 실제 분류 결과에는 오분류가 적지 않았습니다.
 
 이 결과를 통해 **임계값 선택에 따라 정밀도와 재현율이 달라지므로**, 단순 정확도보다 분석 목적에 맞는 평가 지표와 혼동행렬을 함께 살펴보는 것이 중요하다는 점을 확인했습니다. 특히 진단 경험 여부는 설문 응답을 바탕으로 한 변수이므로, 이 모델의 결과를 실제 질병 진단으로 해석해서는 안 됩니다.
+
+### 변수 중요도와 해석 시 유의점
+
+기존 프로젝트의 **로지스틱 회귀 오즈비 그래프(Figure 4)**에서는 나이와 허리둘레가 진단 경험 여부와 비교적 강한 양의 연관성을 보였습니다. 이는 연령과 복부 비만 관련 지표가 분류에 유용한 정보를 제공할 가능성을 시사합니다. 다만 오즈비의 크기는 변수 단위·표준화·다른 변수의 통제 여부에 영향을 받으므로, 수치만으로 변수 간 영향력을 단순 비교하거나 인과관계로 해석할 수는 없습니다.
+
+**총콜레스테롤의 오즈비가 1보다 낮게 나타난 점**은 추가 확인이 필요한 결과입니다. 예를 들어 이미 당뇨병을 진단받은 사람이 지질저하제 복용이나 생활습관 관리를 통해 콜레스테롤 수치를 낮췄을 가능성을 생각해 볼 수 있습니다. 하지만 현재 분석에는 **약물 복용 여부, 치료 이력, 교란변수 등을 검증한 근거가 없으므로 이는 가설**일 뿐입니다. 변수 간 상관관계와 결측치 처리, 표본 선택 및 측정 시점도 함께 점검해야 합니다.
+
+**Gradient Boosting 변수 중요도 그래프(Figure 5)**에서는 나이, HDL 콜레스테롤, 허리둘레가 상위 변수로 나타났습니다. 이는 모델이 HbA1c 예측에 해당 변수들을 상대적으로 많이 활용했음을 의미하지만, 중요도는 모델 내부의 예측 기여도를 나타낼 뿐 변수의 인과적 효과나 의학적 중요도를 증명하지 않습니다. 후속 분석에서는 permutation importance 등으로 순위의 안정성을 확인할 수 있습니다.
 
 ### HbA1c 수치 예측
 
@@ -234,7 +246,8 @@ Gradient Boosting 회귀 모델은 테스트 데이터에서 **MAE 0.5440%p, RMS
 - [x] 로컬 분석 산출물 및 추가 진단 이미지 업로드
 - [ ] 원본 XPT부터의 전체 재현성 확인
 - [x] 기존 시각화 이미지 7종 업로드 및 README 삽입
-- [x] 포트폴리오용 Notebook 정리 및 업로드 (전체 재실행 검증은 별도 과제)
+- [x] 포트폴리오용 Notebook 정리 및 업로드 (로컬 전체 실행 확인)
+- [ ] 로컬 Notebook의 실제 실행 출력 저장 후 GitHub 업로드
 - [ ] 팀 보고서 공개 가능 범위 확인
 
 ---
