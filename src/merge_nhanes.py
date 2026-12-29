@@ -2,7 +2,7 @@
 
 프로젝트의 raw/ 폴더에 원본 XPT 파일 12개를 배치합니다.
 결과 파일: nhanes_merged.csv, merge_summary.csv
-사용자가 작성한 원본 merge_nhanes.py를 실행 구조에 맞게 정리했습니다.
+원본 XPT 파일을 병합하는 스크립트입니다.
 """
 from pathlib import Path
 import pandas as pd
