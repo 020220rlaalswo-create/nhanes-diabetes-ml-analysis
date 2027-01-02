@@ -61,7 +61,7 @@
 - **회귀:** 하이퍼파라미터 탐색 후 검증 RMSE는 **1.0396**이었으며, 최종 모델의 테스트 RMSE는 **0.9923**입니다.
 - **해석:** 회귀 모델은 평균 예측 기준선보다 RMSE가 낮지만, 테스트 R²가 **0.1501**로 설명력에 한계가 있습니다.
 
-위 수치는 [`results/metrics.json`](results/metrics.json)에서도 확인할 수 있습니다.
+위 수치는 [`results/metrics.json`](results/metrics.json)에서도 확인할 수 있습니다. 2026-12-28에 팀 CSV를 사용하지 않고 CDC XPT 12개부터 독립 재실행했으며, 최종 테스트 지표가 소수점 네 자리에서 일치했습니다. [재현 기록 및 원본 해시](docs/reproduction.md)를 참고하세요.
 
 ## 5. 저장소 구성
 
@@ -69,6 +69,8 @@
 nhanes-diabetes-ml-analysis/
 ├── README.md
 ├── requirements.txt
+├── requirements-repro.txt  # 독립 실행 당시 패키지 버전
+├── docs/                 # 독립 재현 기록·원본 해시·집계 지표
 ├── .gitignore
 ├── NHANES_Diabetes_Portfolio.ipynb  # 분석 흐름 설명 Notebook (로컬 전체 실행 확인)
 ├── figures/               # 기존 프로젝트 시각화 PNG 7개
@@ -76,7 +78,8 @@ nhanes-diabetes-ml-analysis/
 └── src/
     ├── merge_nhanes.py       # 원본 XPT 자료 병합
     ├── diabetes_analysis.py  # 분류·회귀 분석
-    └── model_diagnostics.py  # 혼동행렬·구간별 예측 오차 진단
+    ├── model_diagnostics.py  # 혼동행렬·구간별 예측 오차 진단
+    └── validate_results.py   # 공개 집계 파일의 정합성 검증
 ```
 
 기존 보고서에서 작성한 시각화 7개는 `figures/` 폴더에 업로드했습니다. 이 이미지는 **기존 프로젝트의 시각화**이며, 아래 로컬 재실행 지표와 동일한 실행에서 생성된 그래프라고 단정하지 않습니다. 추가 진단 그래프는 `src/model_diagnostics.py`로 생성할 수 있습니다.
@@ -95,7 +98,7 @@ python -m pip install -r requirements.txt
 
 **② 원본 데이터 병합**
 
-12개 XPT 파일을 저장소의 `raw/` 폴더에 넣은 후 실행합니다.
+[CDC 원본 파일](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/)에서 DEMO_L, BMX_L, BPXO_L, GHB_L, HDL_L, TCHOL_L, DIQ_L, BPQ_L, SMQ_L, ALQ_L, PAQ_L, SLQ_L의 XPT 파일을 내려받아 저장소의 `raw/` 폴더에 넣은 후 실행합니다. 원본 해시 및 당시 실행 버전은 [재현 기록](docs/reproduction.md)에 있습니다.
 
 ```bash
 python src/merge_nhanes.py
@@ -180,7 +183,7 @@ python src/diabetes_analysis.py --input nhanes_merged.csv --output results/metri
 python src/model_diagnostics.py --input nhanes_merged.csv --output-dir results
 ```
 
-실행 시 `results/diagnostics.json`, `results/classification_validation_thresholds.csv`, `results/hba1c_test_error_by_actual_range.csv`, `results/fig8_confusion_matrix.png`, `results/fig9_hba1c_error_by_range.png`가 생성됩니다. 이 파일들은 저장소에도 등록되어 있습니다.
+실행 시 `results/diagnostics.json`, `results/classification_validation_thresholds.csv`, `results/hba1c_test_error_by_actual_range.csv`, `results/fig8_confusion_matrix.png`, `results/fig9_hba1c_error_by_range.png`가 생성됩니다. 이 파일들은 저장소에도 등록되어 있습니다. 집계 결과 간 일관성은 원본 데이터 없이도 `python src/validate_results.py`로 검사할 수 있습니다.
 
 **Figure 8. Logistic Regression Test Confusion Matrix**
 
@@ -235,7 +238,7 @@ Gradient Boosting 회귀 모델은 테스트 데이터에서 **MAE 0.5440%p, RMS
 - **회귀 모델의 설명력:** 테스트 R²가 낮고, 특히 HbA1c 8.0% 이상 구간에서 과소예측이 뚜렷합니다. 해당 구간의 표본 확보, 변수 구성 및 모델 개선을 추가 검토할 필요가 있습니다.
 - **조사 설계:** NHANES의 복합표본 설계와 조사 가중치가 분석 목적에 적절하게 반영되었는지 추가 검토해야 합니다.
 - **일반화 가능성:** 외부 데이터 검증과 시기별 성능 검증을 수행하지 않았으므로 다른 모집단에서 같은 성능을 기대할 수 없습니다.
-- **재현성 범위:** 병합 CSV를 이용한 모델 실행과 결과 비교는 확인했지만, 원본 XPT 12개 파일부터 다시 병합하는 전체 과정은 아직 별도 검증이 필요합니다. 기존 시각화 7종 역시 최신 스크립트 실행과 동일한 환경에서 생성되었다고 단정하지 않습니다.
+- **재현성 범위:** 2026-12-28 CDC 원본 XPT 12개부터의 독립 실행을 확인했습니다. 이번 점검에서는 당시 저장된 결과와 실행 로직을 비교했으며, 새로운 원본 다운로드·모델 재학습은 수행하지 않았습니다. 기존 시각화 7종 역시 최신 스크립트 실행과 동일한 환경에서 생성되었다고 단정하지 않습니다.
 
 따라서 본 프로젝트의 결과는 **교육·탐색 목적의 예측 분석**으로 해석해야 하며, 의료적 판단이나 진단에 직접 활용하기 위한 검증을 거친 모델은 아닙니다.
 

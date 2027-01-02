@@ -3,7 +3,7 @@
 팀 프로젝트에서 작성한 본인 담당 분석을 포트폴리오용으로 정리한 코드입니다.
 입력 파일: nhanes_merged.csv (저장소에 포함되지 않음)
 병합 CSV 기반 로컬 재실행으로 성능 지표를 확인했습니다.
-원본 XPT 파일부터의 전체 재현성 검증은 별도 과제입니다.
+2026-12-28 CDC 원본 XPT 독립 실행 기록은 docs/reproduction.md에 있습니다.
 """
 from __future__ import annotations
 
