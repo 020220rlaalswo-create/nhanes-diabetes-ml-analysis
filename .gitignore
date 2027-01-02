@@ -9,6 +9,8 @@ venv/
 # Local data and generated outputs
 data/
 *.csv
+!results/classification_validation_thresholds.csv
+!results/hba1c_test_error_by_actual_range.csv
 *.xlsx
 *.parquet
 .env
